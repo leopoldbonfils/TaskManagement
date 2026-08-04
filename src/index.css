@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-/* ─── Design Tokens ───────────────────────────────────────────── */
+/* Design Tokens  */
 :root,
 [data-theme='light'] {
   --bg-body: #f0f2f8;
@@ -71,7 +71,7 @@
   --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-/* ─── Reset & Base ────────────────────────────────────────────── */
+/*  Reset & Base  */
 *,
 *::before,
 *::after {

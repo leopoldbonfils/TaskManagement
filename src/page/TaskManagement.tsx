@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 
-// ─── Types ───────────────────────────────────────────────────────
+// Types
 interface Task {
   id: number;
   text: string;
@@ -10,7 +10,7 @@ interface Task {
 
 type FilterType = 'all' | 'pending' | 'completed';
 
-// ─── TaskManagement Page ─────────────────────────────────────────
+// TaskManagement Page 
 const TaskManagement: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>([
     { id: 1, text: 'Finish assignment', completed: true, createdAt: new Date() },
@@ -24,12 +24,12 @@ const TaskManagement: React.FC = () => {
     return document.documentElement.getAttribute('data-theme') === 'dark';
   });
 
-  // Sync theme toggle with <html> data-theme attribute
+  // Sync theme toggle with <html> data theme attribute
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
   }, [isDark]);
 
-  // ── Derived state ──
+  //  Derived state 
   const filteredTasks = useMemo(() => {
     switch (filter) {
       case 'pending': return tasks.filter(t => !t.completed);
@@ -44,7 +44,7 @@ const TaskManagement: React.FC = () => {
     completed: tasks.filter(t => t.completed).length,
   }), [tasks]);
 
-  // ── Handlers ──
+  //  Handlers 
   const handleAddTask = () => {
     const trimmed = inputValue.trim();
     if (!trimmed) return;
@@ -91,10 +91,10 @@ const TaskManagement: React.FC = () => {
 
   return (
     <div style={styles.page}>
-      {/* ── Header ── */}
+      {/* Header  */}
       <header style={styles.header}>
         <div />
-        {/* ── Theme Toggle Switch ── */}
+        {/* Theme Toggle Switch  */}
         <button
           id="theme-toggle"
           onClick={() => setIsDark(d => !d)}
@@ -120,7 +120,7 @@ const TaskManagement: React.FC = () => {
         </button>
       </header>
 
-      {/* ── Main ── */}
+      {/*  Main  */}
       <main style={styles.main}>
         {/* Stats Row */}
         <div style={styles.statsRow}>
@@ -283,7 +283,7 @@ const TaskManagement: React.FC = () => {
   );
 };
 
-// ─── Inline Styles ───────────────────────────────────────────────
+// Inline Styles 
 const styles: Record<string, React.CSSProperties> = {
   page: {
     minHeight: '100vh',
