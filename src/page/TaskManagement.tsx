@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import './TaskManagement.css';
 
 // Types
 interface Task {
@@ -10,7 +11,7 @@ interface Task {
 
 type FilterType = 'all' | 'pending' | 'completed';
 
-// TaskManagement Page 
+// TaskManagement Page
 const TaskManagement: React.FC = () => {
   const [tasks, setTasks] = useState<Task[]>([
     { id: 1, text: 'Finish assignment', completed: true, createdAt: new Date() },
@@ -24,27 +25,27 @@ const TaskManagement: React.FC = () => {
     return document.documentElement.getAttribute('data-theme') === 'dark';
   });
 
-  // Sync theme toggle with <html> data theme attribute
+  // Sync theme with <html> data-theme attribute
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
   }, [isDark]);
 
-  //  Derived state 
+  // Derived state
   const filteredTasks = useMemo(() => {
     switch (filter) {
-      case 'pending': return tasks.filter(t => !t.completed);
+      case 'pending':   return tasks.filter(t => !t.completed);
       case 'completed': return tasks.filter(t => t.completed);
-      default: return tasks;
+      default:          return tasks;
     }
   }, [tasks, filter]);
 
   const stats = useMemo(() => ({
-    total: tasks.length,
-    pending: tasks.filter(t => !t.completed).length,
+    total:     tasks.length,
+    pending:   tasks.filter(t => !t.completed).length,
     completed: tasks.filter(t => t.completed).length,
   }), [tasks]);
 
-  //  Handlers 
+  // Handlers
   const handleAddTask = () => {
     const trimmed = inputValue.trim();
     if (!trimmed) return;
@@ -90,56 +91,43 @@ const TaskManagement: React.FC = () => {
   };
 
   return (
-    <div style={styles.page}>
-      {/* Header  */}
-      <header style={styles.header}>
-        <div />
-        {/* Theme Toggle Switch  */}
+    <div className="tm-page">
+      {/* Header */}
+      <header className="tm-header">
+        {/* Theme Toggle Switch */}
         <button
           id="theme-toggle"
+          className={`toggle-track${isDark ? ' dark' : ''}`}
           onClick={() => setIsDark(d => !d)}
           title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          style={{
-            ...styles.toggleTrack,
-            background: isDark ? 'var(--accent)' : 'var(--bg-filter)',
-            border: isDark ? '1.5px solid var(--accent)' : '1.5px solid var(--border)',
-          }}
         >
-          <span style={{
-            ...styles.toggleThumb,
-            transform: isDark ? 'translateX(52px)' : 'translateX(0px)',
-          }} />
-          <span style={{
-            ...styles.toggleLabel,
-            marginLeft: isDark ? '10px' : 'auto',
-            marginRight: isDark ? 'auto' : '10px',
-            color: isDark ? 'rgba(255,255,255,0.9)' : 'var(--text-secondary)',
-          }}>
+          <span className="toggle-thumb" />
+          <span className="toggle-label">
             {isDark ? 'Dark' : 'Light'}
           </span>
         </button>
       </header>
 
-      {/*  Main  */}
-      <main style={styles.main}>
+      {/* Main */}
+      <main className="tm-main">
         {/* Stats Row */}
-        <div style={styles.statsRow}>
+        <div className="stats-row">
           {[
-            { label: 'Total', value: stats.total, color: 'var(--accent)' },
-            { label: 'Pending', value: stats.pending, color: 'var(--warning)' },
+            { label: 'Total',     value: stats.total,     color: 'var(--accent)'  },
+            { label: 'Pending',   value: stats.pending,   color: 'var(--warning)' },
             { label: 'Completed', value: stats.completed, color: 'var(--success)' },
           ].map(s => (
-            <div key={s.label} style={styles.statCard}>
-              <span style={{ ...styles.statValue, color: s.color }}>{s.value}</span>
-              <span style={styles.statLabel}>{s.label}</span>
+            <div key={s.label} className="stat-card">
+              <span className="stat-value" style={{ color: s.color }}>{s.value}</span>
+              <span className="stat-label">{s.label}</span>
             </div>
           ))}
         </div>
 
         {/* Card */}
-        <div style={styles.card}>
+        <div className="tm-card">
           {/* Input Row */}
-          <div style={styles.inputRow}>
+          <div className="input-row">
             <input
               id="task-input"
               type="text"
@@ -147,25 +135,22 @@ const TaskManagement: React.FC = () => {
               value={inputValue}
               onChange={e => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
-              style={styles.input}
+              className="task-input"
             />
-            <button id="add-task-btn" onClick={handleAddTask} style={styles.addBtn}>
+            <button id="add-task-btn" onClick={handleAddTask} className="add-btn">
               <span>+</span> Add Task
             </button>
           </div>
 
           {/* Filters */}
-          <div style={styles.filterRow}>
-            <div style={styles.filterGroup}>
+          <div className="filter-row">
+            <div className="filter-group">
               {(['all', 'pending', 'completed'] as FilterType[]).map(f => (
                 <button
                   key={f}
                   id={`filter-${f}`}
                   onClick={() => setFilter(f)}
-                  style={{
-                    ...styles.filterBtn,
-                    ...(filter === f ? styles.filterBtnActive : {}),
-                  }}
+                  className={`filter-btn${filter === f ? ' active' : ''}`}
                 >
                   {f.charAt(0).toUpperCase() + f.slice(1)}
                 </button>
@@ -175,7 +160,7 @@ const TaskManagement: React.FC = () => {
               <button
                 id="clear-completed-btn"
                 onClick={handleClearCompleted}
-                style={styles.clearBtn}
+                className="clear-btn"
               >
                 Clear Completed
               </button>
@@ -183,15 +168,15 @@ const TaskManagement: React.FC = () => {
           </div>
 
           {/* Divider */}
-          <div style={styles.divider} />
+          <div className="divider" />
 
           {/* Task List */}
-          <div style={styles.taskList}>
+          <div className="task-list">
             {filteredTasks.length === 0 ? (
-              <div style={styles.emptyState}>
-                <div style={styles.emptyIcon}>📋</div>
-                <p style={styles.emptyText}>No tasks here yet!</p>
-                <p style={styles.emptySubtext}>
+              <div className="empty-state">
+                <div className="empty-icon"></div>
+                <p className="empty-text">No tasks here yet!</p>
+                <p className="empty-subtext">
                   {filter === 'all' ? 'Add a task above to get started.' : `No ${filter} tasks.`}
                 </p>
               </div>
@@ -199,10 +184,7 @@ const TaskManagement: React.FC = () => {
               filteredTasks.map(task => (
                 <div
                   key={task.id}
-                  style={{
-                    ...styles.taskItem,
-                    ...(task.completed ? styles.taskItemCompleted : {}),
-                  }}
+                  className={`task-item${task.completed ? ' completed' : ''}`}
                 >
                   {/* Text / Edit */}
                   {editingId === task.id ? (
@@ -213,36 +195,26 @@ const TaskManagement: React.FC = () => {
                       onChange={e => setEditValue(e.target.value)}
                       onKeyDown={e => handleEditKeyDown(e, task.id)}
                       onBlur={() => handleSaveEdit(task.id)}
-                      style={styles.editInput}
+                      className="edit-input"
                     />
                   ) : (
-                    <span
-                      style={{
-                        ...styles.taskText,
-                        ...(task.completed ? styles.taskTextDone : {}),
-                      }}
-                    >
+                    <span className={`task-text${task.completed ? ' done' : ''}`}>
                       {task.text}
                     </span>
                   )}
 
                   {/* Badge */}
-                  <span
-                    style={{
-                      ...styles.badge,
-                      ...(task.completed ? styles.badgeCompleted : styles.badgePending),
-                    }}
-                  >
+                  <span className={`badge${task.completed ? ' completed' : ' pending'}`}>
                     {task.completed ? 'COMPLETED' : 'PENDING'}
                   </span>
 
                   {/* Actions */}
-                  <div style={styles.taskActions}>
+                  <div className="task-actions">
                     {!task.completed && editingId !== task.id && (
                       <button
                         id={`complete-task-${task.id}`}
                         onClick={() => handleToggle(task.id)}
-                        style={styles.btnComplete}
+                        className="btn-complete"
                       >
                         Complete
                       </button>
@@ -251,7 +223,7 @@ const TaskManagement: React.FC = () => {
                       <button
                         id={`pending-task-${task.id}`}
                         onClick={() => handleToggle(task.id)}
-                        style={styles.btnPending}
+                        className="btn-pending"
                       >
                         Mark Pending
                       </button>
@@ -260,7 +232,7 @@ const TaskManagement: React.FC = () => {
                       <button
                         id={`edit-task-${task.id}`}
                         onClick={() => handleStartEdit(task)}
-                        style={styles.btnEdit}
+                        className="btn-edit"
                       >
                         Edit
                       </button>
@@ -268,7 +240,7 @@ const TaskManagement: React.FC = () => {
                     <button
                       id={`delete-task-${task.id}`}
                       onClick={() => handleDelete(task.id)}
-                      style={styles.btnDelete}
+                      className="btn-delete"
                     >
                       Delete
                     </button>
@@ -281,366 +253,6 @@ const TaskManagement: React.FC = () => {
       </main>
     </div>
   );
-};
-
-// Inline Styles 
-const styles: Record<string, React.CSSProperties> = {
-  page: {
-    minHeight: '100vh',
-    background: 'var(--bg-body)',
-    transition: 'background 0.2s ease',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '16px 32px',
-    background: 'var(--bg-card)',
-    borderBottom: '1px solid var(--border)',
-    boxShadow: 'var(--shadow-sm)',
-  },
-  headerLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-  },
-  logoMark: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '10px',
-    background: 'var(--accent)',
-    color: '#fff',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontWeight: 700,
-    fontSize: '18px',
-  },
-  logoText: {
-    fontSize: '20px',
-    fontWeight: 700,
-    color: 'var(--text-primary)',
-    letterSpacing: '-0.5px',
-  },
-  toggleTrack: {
-    position: 'relative',
-    display: 'flex',
-    alignItems: 'center',
-    width: '110px',
-    height: '38px',
-    borderRadius: '999px',
-    cursor: 'pointer',
-    outline: 'none',
-    padding: '0 6px',
-    transition: 'background 0.3s ease, border-color 0.3s ease',
-    overflow: 'hidden',
-  },
-  toggleThumb: {
-    position: 'absolute',
-    width: '30px',
-    height: '30px',
-    borderRadius: '50%',
-    background: '#ffffff',
-    boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '14px',
-    transition: 'transform 0.3s cubic-bezier(0.34,1.56,0.64,1)',
-    left: '4px',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    zIndex: 1,
-  },
-  toggleLabel: {
-    fontSize: '13px',
-    fontWeight: 600,
-    fontFamily: 'inherit',
-    letterSpacing: '0.3px',
-    userSelect: 'none',
-    transition: 'all 0.2s ease',
-    flex: 1,
-    textAlign: 'center',
-  },
-  main: {
-    flex: 1,
-    padding: '40px 24px',
-    maxWidth: '760px',
-    width: '100%',
-    margin: '0 auto',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '24px',
-  },
-  statsRow: {
-    display: 'flex',
-    gap: '16px',
-  },
-  statCard: {
-    flex: 1,
-    background: 'var(--bg-card)',
-    border: '1px solid var(--border)',
-    borderRadius: 'var(--radius-md)',
-    padding: '20px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '4px',
-    boxShadow: 'var(--shadow-sm)',
-  },
-  statValue: {
-    fontSize: '32px',
-    fontWeight: 700,
-    lineHeight: 1,
-  },
-  statLabel: {
-    fontSize: '12px',
-    color: 'var(--text-secondary)',
-    textTransform: 'uppercase',
-    letterSpacing: '0.8px',
-    fontWeight: 500,
-  },
-  card: {
-    background: 'var(--bg-card)',
-    border: '1px solid var(--border)',
-    borderRadius: 'var(--radius-lg)',
-    padding: '28px',
-    boxShadow: 'var(--shadow-md)',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-  },
-  inputRow: {
-    display: 'flex',
-    gap: '12px',
-  },
-  input: {
-    flex: 1,
-    padding: '14px 18px',
-    borderRadius: 'var(--radius-md)',
-    border: '2px solid var(--border)',
-    background: 'var(--bg-input)',
-    color: 'var(--text-primary)',
-    fontSize: '15px',
-    fontFamily: 'inherit',
-    outline: 'none',
-    transition: 'border-color 0.2s ease',
-  },
-  addBtn: {
-    padding: '14px 22px',
-    borderRadius: 'var(--radius-md)',
-    border: 'none',
-    background: 'var(--accent)',
-    color: '#fff',
-    fontSize: '15px',
-    fontWeight: 600,
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    whiteSpace: 'nowrap',
-    transition: 'background 0.2s ease, transform 0.1s ease',
-  },
-  filterRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: '10px',
-  },
-  filterGroup: {
-    display: 'flex',
-    gap: '4px',
-    background: 'var(--bg-filter)',
-    padding: '4px',
-    borderRadius: 'var(--radius-md)',
-  },
-  filterBtn: {
-    padding: '8px 16px',
-    borderRadius: '8px',
-    border: 'none',
-    background: 'transparent',
-    color: 'var(--text-secondary)',
-    fontSize: '14px',
-    fontWeight: 500,
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-  },
-  filterBtnActive: {
-    background: 'var(--bg-filter-active)',
-    color: 'var(--accent)',
-    boxShadow: 'var(--shadow-sm)',
-    fontWeight: 600,
-  },
-  clearBtn: {
-    padding: '8px 16px',
-    borderRadius: 'var(--radius-sm)',
-    border: '1px solid var(--border)',
-    background: 'transparent',
-    color: 'var(--text-secondary)',
-    fontSize: '13px',
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-  },
-  divider: {
-    height: '1px',
-    background: 'var(--border)',
-    margin: '0 -4px',
-  },
-  taskList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
-  },
-  taskItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '16px',
-    borderRadius: 'var(--radius-md)',
-    border: '1px solid var(--border)',
-    background: 'var(--bg-input)',
-    transition: 'all 0.2s ease',
-  },
-  taskItemCompleted: {
-    opacity: 0.8,
-  },
-  checkbox: {
-    width: '22px',
-    height: '22px',
-    minWidth: '22px',
-    borderRadius: '6px',
-    border: '2px solid var(--border)',
-    background: 'transparent',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    transition: 'all 0.15s ease',
-    outline: 'none',
-  },
-  checkboxChecked: {
-    background: 'var(--success)',
-    borderColor: 'var(--success)',
-  },
-  checkmark: {
-    color: '#fff',
-    fontSize: '12px',
-    fontWeight: 700,
-    lineHeight: 1,
-  },
-  taskText: {
-    flex: 1,
-    fontSize: '15px',
-    color: 'var(--text-primary)',
-    fontWeight: 500,
-  },
-  taskTextDone: {
-    textDecoration: 'line-through',
-    color: 'var(--text-muted)',
-  },
-  editInput: {
-    flex: 1,
-    padding: '6px 12px',
-    borderRadius: '6px',
-    border: '2px solid var(--accent)',
-    background: 'var(--bg-card)',
-    color: 'var(--text-primary)',
-    fontSize: '15px',
-    fontFamily: 'inherit',
-    outline: 'none',
-  },
-  badge: {
-    padding: '3px 10px',
-    borderRadius: 'var(--radius-pill)',
-    fontSize: '11px',
-    fontWeight: 700,
-    letterSpacing: '0.5px',
-    whiteSpace: 'nowrap',
-  },
-  badgePending: {
-    background: 'var(--warning-light)',
-    color: 'var(--warning)',
-  },
-  badgeCompleted: {
-    background: 'var(--success-light)',
-    color: 'var(--success)',
-  },
-  taskActions: {
-    display: 'flex',
-    gap: '6px',
-    marginLeft: 'auto',
-  },
-  btnComplete: {
-    padding: '7px 14px',
-    borderRadius: '7px',
-    border: 'none',
-    background: 'var(--accent)',
-    color: '#fff',
-    fontSize: '13px',
-    fontWeight: 600,
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-  },
-  btnPending: {
-    padding: '7px 14px',
-    borderRadius: '7px',
-    border: '1px solid var(--border)',
-    background: 'transparent',
-    color: 'var(--text-secondary)',
-    fontSize: '13px',
-    fontWeight: 500,
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-  },
-  btnEdit: {
-    padding: '7px 14px',
-    borderRadius: '7px',
-    border: '1px solid var(--border)',
-    background: 'transparent',
-    color: 'var(--text-secondary)',
-    fontSize: '13px',
-    fontWeight: 500,
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-  },
-  btnDelete: {
-    padding: '7px 14px',
-    borderRadius: '7px',
-    border: '1px solid var(--danger-light)',
-    background: 'var(--danger-light)',
-    color: 'var(--danger)',
-    fontSize: '13px',
-    fontWeight: 600,
-    fontFamily: 'inherit',
-    cursor: 'pointer',
-  },
-  emptyState: {
-    textAlign: 'center',
-    padding: '48px 24px',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '8px',
-  },
-  emptyIcon: {
-    fontSize: '48px',
-    lineHeight: 1,
-  },
-  emptyText: {
-    fontSize: '18px',
-    fontWeight: 600,
-    color: 'var(--text-primary)',
-  },
-  emptySubtext: {
-    fontSize: '14px',
-    color: 'var(--text-secondary)',
-  },
 };
 
 export default TaskManagement;
